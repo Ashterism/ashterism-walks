@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "25311653832",
+  "local": {
+    "name": null,
+    "activityType": null,
+    "visibility": "public",
+    "photos": []
+  },
+  "sources": {
+    "garmin": {
+      "activityId": "25311653832"
+    },
+    "intervals": {
+      "activityId": "i219095533",
+      "status": "active",
+      "statusChangedAt": null,
+      "fingerprint": "01ae03d323a519d3e76035476170bb5088aabc298579b68bc961066a3552b39e",
+      "snapshot": {
+        "name": "Teignbridge Hiking",
+        "type": "Hike",
+        "startDate": "2026-12-06T12:11:01Z",
+        "startDateLocal": "2026-12-06T12:11:01",
+        "distanceM": 12598.82,
+        "movingTimeSeconds": 9399,
+        "elapsedTimeSeconds": 10842,
+        "ascentM": 498,
+        "source": "GARMIN_CONNECT"
+      }
+    }
+  },
+  "route": {
+    "activeVersion": "079d3295fc5001dd47404a34bc06a03048806cc910dd9f814278bedd343739d3",
+    "source": "intervals",
+    "status": "current",
+    "versions": [
+      {
+        "checksum": "079d3295fc5001dd47404a34bc06a03048806cc910dd9f814278bedd343739d3",
+        "source": "intervals",
+        "capturedAt": "2026-12-06T16:01:01.161Z"
+      }
+    ],
+    "bounds": [
+      -3.783696871250868,
+      50.59395217336714,
+      -3.7426302395761013,
+      50.619651759043336
+    ],
+    "start": [
+      -3.768797116354108,
+      50.6170997209847
+    ],
+    "finish": [
+      -3.768505258485675,
+      50.6178817525506
+    ],
+    "descentM": 488
+  },
+  "review": []
+}

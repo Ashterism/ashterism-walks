@@ -1,7 +1,38 @@
 {
-  "walkCount": 127,
+  "walkCount": 128,
   "skippedWithoutRoute": 8,
   "walks": [
+    {
+      "id": "25311653832",
+      "activity": "hiking",
+      "name": "Teignbridge Hiking",
+      "date": "2026-12-06T12:11:01Z",
+      "startDateLocal": "2026-12-06T12:11:01",
+      "distanceKm": 12.6,
+      "movingTimeSeconds": 9399,
+      "elapsedTimeSeconds": 10842,
+      "ascentM": 498,
+      "descentM": 488,
+      "providers": [
+        "Garmin"
+      ],
+      "photos": [],
+      "routeUrl": "/data/routes/25311653832.geojson?v=079d3295fc5001dd47404a34bc06a03048806cc910dd9f814278bedd343739d3",
+      "bounds": [
+        -3.783696871250868,
+        50.59395217336714,
+        -3.7426302395761013,
+        50.619651759043336
+      ],
+      "start": [
+        -3.768797116354108,
+        50.6170997209847
+      ],
+      "finish": [
+        -3.768505258485675,
+        50.6178817525506
+      ]
+    },
     {
       "id": "25163839597",
       "activity": "walking",
