@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "25520742905",
+  "local": {
+    "name": null,
+    "activityType": null,
+    "visibility": "public",
+    "photos": []
+  },
+  "sources": {
+    "garmin": {
+      "activityId": "25520742905"
+    },
+    "intervals": {
+      "activityId": "i228390915",
+      "status": "active",
+      "statusChangedAt": null,
+      "fingerprint": "af46e72a7653cd1eb504caffd5129f788efd913fdfd5292d868ac380917b7309",
+      "snapshot": {
+        "name": "Mole Valley Hiking",
+        "type": "Hike",
+        "startDate": "2026-12-27T09:13:48Z",
+        "startDateLocal": "2026-12-27T09:13:48",
+        "distanceM": 8774.99,
+        "movingTimeSeconds": 6894,
+        "elapsedTimeSeconds": 10060,
+        "ascentM": 189,
+        "source": "GARMIN_CONNECT"
+      }
+    }
+  },
+  "route": {
+    "activeVersion": "0fd6e042142c1ebe3e12fed8c3fdc7e13e5c8fa6617d7cc85c0e9126476fcb45",
+    "source": "intervals",
+    "status": "current",
+    "versions": [
+      {
+        "checksum": "0fd6e042142c1ebe3e12fed8c3fdc7e13e5c8fa6617d7cc85c0e9126476fcb45",
+        "source": "intervals",
+        "capturedAt": "2026-12-27T13:00:57.744Z"
+      }
+    ],
+    "bounds": [
+      -0.2558863442391157,
+      51.24469371512532,
+      -0.21759320050477982,
+      51.26060860231519
+    ],
+    "start": [
+      -0.23857008665800095,
+      51.25718685798347
+    ],
+    "finish": [
+      -0.25053064338862896,
+      51.24503703787923
+    ],
+    "descentM": 220
+  },
+  "review": []
+}

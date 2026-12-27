@@ -1,7 +1,38 @@
 {
-  "walkCount": 128,
+  "walkCount": 129,
   "skippedWithoutRoute": 8,
   "walks": [
+    {
+      "id": "25520742905",
+      "activity": "hiking",
+      "name": "Mole Valley Hiking",
+      "date": "2026-12-27T09:13:48Z",
+      "startDateLocal": "2026-12-27T09:13:48",
+      "distanceKm": 8.77,
+      "movingTimeSeconds": 6894,
+      "elapsedTimeSeconds": 10060,
+      "ascentM": 189,
+      "descentM": 220,
+      "providers": [
+        "Garmin"
+      ],
+      "photos": [],
+      "routeUrl": "/data/routes/25520742905.geojson?v=0fd6e042142c1ebe3e12fed8c3fdc7e13e5c8fa6617d7cc85c0e9126476fcb45",
+      "bounds": [
+        -0.2558863442391157,
+        51.24469371512532,
+        -0.21759320050477982,
+        51.26060860231519
+      ],
+      "start": [
+        -0.23857008665800095,
+        51.25718685798347
+      ],
+      "finish": [
+        -0.25053064338862896,
+        51.24503703787923
+      ]
+    },
     {
       "id": "25311653832",
       "activity": "hiking",
