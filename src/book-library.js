@@ -1,5 +1,6 @@
+import { BOOK_CATALOGUE_ASSET_ID, bookRouteListingPath, bookWalkKey, privatePolicy, latestBookRoutes, bookGeoJson } from './book-routes.js'
+export { BOOK_CATALOGUE_ASSET_ID } from './book-routes.js'
 export const MEDIA_API_BASE_URL = 'https://media.ashterism.com'
-export const BOOK_CATALOGUE_ASSET_ID = '0e1d6348-cf2a-48b9-b615-3bf44e45d85c'
 
 const cataloguePath = `/v1/assets/${BOOK_CATALOGUE_ASSET_ID}/content`
 
@@ -131,6 +132,55 @@ export const setupBookLibrary = ({ root, getAccessToken }) => {
     walkObjectUrls = []
   }
 
+  const renderRouteTools = async (book, walk, copy) => {
+    const tools = element('div', 'book-route-tools')
+    const state = element('p', 'book-library__loading', 'Checking saved route…')
+    const open = element('a', 'book-route-link', 'Map or plan in Moorbox')
+    const refresh = element('button', 'book-route-action', 'Refresh route')
+    const download = element('button', 'book-route-action', 'Download GeoJSON')
+    refresh.type = download.type = 'button'
+    download.hidden = true
+    tools.append(state, refresh)
+    copy.append(tools)
+    try {
+      const key = await bookWalkKey(book, walk)
+      // Reuse the normal Ashterix SSO login; the key is an opaque reference, not book content.
+      open.href = 'https://moorbox.ashterix.com/auth/login?books=1&bookWalk=' + encodeURIComponent(key)
+      open.target = '_blank'; open.rel = 'noopener noreferrer'
+      tools.append(open, download)
+      let current = null
+      const update = async () => {
+        refresh.disabled = true; download.hidden = true
+        state.textContent = 'Checking saved route…'
+        try {
+          const token = getAccessToken()
+          const [meta, listing] = await Promise.all([
+            fetchPrivate('/v1/assets/' + BOOK_CATALOGUE_ASSET_ID, token).then(r => r.json()),
+            fetchPrivate(bookRouteListingPath, token).then(r => r.json()),
+          ])
+          current = latestBookRoutes(listing, privatePolicy(meta)).get(key) || null
+          state.textContent = current ? 'Mapped route · ' + (current.custom.source === 'drawn' ? 'drawn' : 'imported') : 'No route mapped yet.'
+          download.hidden = !current
+        } catch (error) { current = null; state.textContent = 'Shared route status unavailable.' }
+        finally { refresh.disabled = false }
+      }
+      refresh.onclick = update
+      download.onclick = async () => {
+        if (!current) return
+        download.disabled = true
+        try {
+          const doc = await fetchPrivate('/v1/assets/' + current.id + '/content', getAccessToken()).then(r => r.json())
+          const url = URL.createObjectURL(new Blob([JSON.stringify(bookGeoJson(doc, key))], {type:'application/geo+json'}))
+          const a = element('a', '')
+          a.href = url; a.download = 'book-walk-' + String(walk.number).replace(/[^a-z0-9_-]/gi, '-') + '.geojson'
+          a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000)
+        } catch (error) { state.textContent = 'Could not download route. Refresh and try again.' }
+        finally { download.disabled = false }
+      }
+      await update()
+    } catch (error) { state.textContent = error.message; refresh.hidden = true }
+  }
+
   const renderWalk = async (book, walk, detail, buttons) => {
     selectSection(buttons, `walk-${walk.number}`)
     clearPagePreviews()
@@ -153,6 +203,7 @@ export const setupBookLibrary = ({ root, getAccessToken }) => {
       facts.append(row)
     }
     copy.append(facts)
+    void renderRouteTools(book, walk, copy)
 
     const pages = element('div', 'book-walk-preview__pages')
     pages.setAttribute('aria-live', 'polite')

@@ -262,3 +262,22 @@ GitHub reports standard hosted runner jobs in this public repository as free.
 The repository billing view previously showed $26.90 gross metered usage and
 $28.31 free usage across repositories; those figures do not establish an
 account-level net charge or cash savings.
+
+### Book walk routes and Moorbox
+
+The private Walk Books catalogue now shows whether a route has been mapped.
+Use **Map or plan in Moorbox** next to a book walk to open that walk directly.
+In Moorbox, connect Walk Books, draw or import a verified GPX/GeoJSON route,
+then save it to the selected book walk. Use the refresh action or reopen the
+book in Walks to see the saved route and download GeoJSON. Existing printed
+starting grid references are not full routes.
+
+The book catalogue and images remain private and unchanged. Routes are linked
+assets in the same private Ashterism Media collection, with matching access
+roles. Each save creates a new version; both applications select the latest
+version by timestamp and asset ID. Only authenticated users who can access the
+catalogue can access these route assets. The route listing must be available
+before route saving or ranking is enabled.
+
+Run `node --test tests/book-routes.test.js` to check the shared asset key,
+private policy, latest-version selection and route export.

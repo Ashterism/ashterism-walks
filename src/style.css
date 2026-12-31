@@ -377,3 +377,9 @@ button { font: inherit; }
 .account-menu__settings label { display: flex; align-items: center; justify-content: space-between; font-size: .72rem; }
 .account-menu__settings input { accent-color: #17382d; }
 .account-menu__settings [role="status"] { margin: 6px 0 0; }
+
+/* Private book routes share geometry with Moorbox, never the public bundle. */
+.book-route-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:14px; }
+.book-route-tools p { flex-basis:100%; margin:0; }
+.book-route-link, .book-route-action { border:1px solid currentColor; border-radius:6px; padding:8px 10px; font:inherit; font-size:.8rem; color:inherit; background:transparent; text-decoration:none; cursor:pointer; }
+.book-route-action:disabled { opacity:.5; cursor:default; }
