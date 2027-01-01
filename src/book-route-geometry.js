@@ -27,8 +27,8 @@ export function geojsonRouteParts(doc) {
     if (value.type === 'Feature') collect(value.geometry);
     else if (value.type === 'FeatureCollection') (value.features || []).forEach(collect);
     else if (value.type === 'GeometryCollection') (value.geometries || []).forEach(collect);
-    else if (value.type === 'LineString') parts.push(value.coordinates);
-    else if (value.type === 'MultiLineString') parts.push(...value.coordinates);
+    else if (value.type === 'LineString') parts.push(value.coordinates?.map(p => Array.isArray(p) ? p.slice(0,2) : p));
+    else if (value.type === 'MultiLineString') parts.push(...(value.coordinates||[]).map(line => line.map(p => Array.isArray(p) ? p.slice(0,2) : p)));
   };
   collect(doc);
   return validateRouteParts(parts);
