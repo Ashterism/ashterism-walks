@@ -181,5 +181,5 @@ export function mountBookRouteEditor({host,book,walk,key,policy,initialAsset,get
   }
   if(asset)void reopen()
   else{message.textContent='No route mapped yet. Click the map to draw or import GPX / GeoJSON.';sync()}
-  return {dispose:()=>{disposed=true;request++;clearMarkers();map.remove()}}
+  return {mayDiscard: confirmDiscard, isDirty:()=>dirty, dispose:()=>{disposed=true;request++;clearMarkers();map.remove()}}
 }
