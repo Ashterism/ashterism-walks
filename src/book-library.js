@@ -30,7 +30,7 @@ const element = (tag, className, text) => {
   return node
 }
 
-export const setupBookLibrary = ({ root, getAccessToken }) => {
+export const setupBookLibrary = ({ root, getAccessToken, maplibre }) => {
   if (!root) return { load: async () => {} }
 
   const status = root.querySelector('#book-library-status')
@@ -196,7 +196,7 @@ export const setupBookLibrary = ({ root, getAccessToken }) => {
           download.hidden = !current
           routeEditor?.dispose()
           routeEditor = mountBookRouteEditor({
-            host: editorHost, book, walk, key, policy: context.policy, initialAsset: current,
+            host: editorHost, book, walk, key, policy: context.policy, initialAsset: current, maplibre,
             getAccessToken,
             onSaved: asset => {
               if (request !== routeRequest) return
