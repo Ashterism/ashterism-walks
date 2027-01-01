@@ -1,8 +1,9 @@
 import { BOOK_ROUTE_LINK, bookGeoJson, latestBookRoutes, privatePolicy } from './book-routes.js'
 import { routeDocument, routeSha256 } from './book-route-geometry.js'
+import { MEDIA_API_BASE_URL } from './media-publication.js'
 
 const CATALOGUE_ID = BOOK_ROUTE_LINK.objectId
-const URL_BASE = 'https://media.ashterism.com'
+const URL_BASE = MEDIA_API_BASE_URL
 
 async function mediaResponse(response, action) {
   if (response.status === 401) throw new Error('Your sign-in expired. Sign out and back in before ' + action + '.')
