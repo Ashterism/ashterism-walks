@@ -62,8 +62,17 @@ export function mountBookRouteEditor({host,book,walk,key,policy,initialAsset,get
   }
   const renderMarkers=()=>{
     clearMarkers()
-    if(!editing) return
-    for(let i=0;i<parts.length;i++)for(let j=0;j<parts[i].length;j++){
+    if(!editing || !loaded) return
+    // Imported GPX can contain thousands of fixes. Limit visible draggable
+    // markers; zooming in exposes the individual points without freezing the UI.
+    const bounds=map.getBounds()
+    const visible=[]
+    for(let i=0;i<parts.length;i++)for(let j=0;j<parts[i].length;j++) {
+      if(bounds.contains(parts[i][j]))visible.push({i,j})
+    }
+    const stride=Math.max(1,Math.ceil(visible.length/240))
+    for(const [index,{i,j}] of visible.entries()){
+      if(index%stride && j!==0 && j!==parts[i].length-1 && !(selected?.i===i&&selected?.j===j))continue
       const markerNode=node('button','book-route__point','')
       markerNode.type='button';markerNode.title=`Select and drag point ${j+1}`
       if(selected?.i===i&&selected?.j===j)markerNode.classList.add('is-selected')
@@ -121,6 +130,7 @@ export function mountBookRouteEditor({host,book,walk,key,policy,initialAsset,get
       paint:{'line-color':'#1e6681','line-width':4}})
     refresh();fit()
   })
+  map.on('moveend',()=>{ if(editing&&!disposed)renderMarkers() })
   map.on('click',event=>{
     if(!editing||busy||disposed)return
     const p=[event.lngLat.lng,event.lngLat.lat]
@@ -159,7 +169,7 @@ export function mountBookRouteEditor({host,book,walk,key,policy,initialAsset,get
       const text=await selectedFile.text()
       if(disposed)return
       const newParts=/^\s*[\[{]/.test(text)?geojsonRouteParts(JSON.parse(text)):gpxRouteParts(text)
-      changeParts(newParts,'imported');message.textContent='Route imported. Save it to Media when ready.'
+      changeParts(newParts,'imported');message.textContent='Route imported. Zoom in to drag individual points, or save it to Media.'
     }catch(error){message.textContent='Import failed: '+error.message}
     finally{file.value=''}
   }
