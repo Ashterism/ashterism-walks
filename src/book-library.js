@@ -214,7 +214,7 @@ export const setupBookLibrary = ({ root, getAccessToken }) => {
           }
         } finally { refresh.disabled = false }
       }
-      refresh.onclick = () => { if (request === routeRequest) void update() }
+      refresh.onclick = () => { if (request === routeRequest && (!routeEditor?.mayDiscard || routeEditor.mayDiscard())) void update() }
       download.onclick = async () => {
         if (!current || request !== routeRequest) return
         download.disabled = true
@@ -232,6 +232,7 @@ export const setupBookLibrary = ({ root, getAccessToken }) => {
   }
 
   const renderWalk = async (book, walk, detail, buttons) => {
+    if (routeEditor?.mayDiscard && !routeEditor.mayDiscard()) return
     selectSection(buttons, `walk-${walk.number}`)
     clearPagePreviews()
     detail.replaceChildren()
@@ -269,6 +270,7 @@ export const setupBookLibrary = ({ root, getAccessToken }) => {
   }
 
   const renderFrontMatter = async (book, detail, buttons) => {
+    if (routeEditor?.mayDiscard && !routeEditor.mayDiscard()) return
     selectSection(buttons, 'maps-index')
     clearPagePreviews()
     detail.replaceChildren()
@@ -387,5 +389,5 @@ export const setupBookLibrary = ({ root, getAccessToken }) => {
     }
   }
 
-  return { load, clearObjectUrls }
+  return { load, clearObjectUrls, canLeave: () => !routeEditor?.mayDiscard || routeEditor.mayDiscard() }
 }
