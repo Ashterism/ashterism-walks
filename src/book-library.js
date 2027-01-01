@@ -1,4 +1,5 @@
 import { BOOK_CATALOGUE_ASSET_ID, bookRouteListingPath, bookWalkKey, privatePolicy, latestBookRoutes, bookGeoJson } from './book-routes.js'
+import { mountBookRouteEditor } from './book-route-editor.js'
 export { BOOK_CATALOGUE_ASSET_ID } from './book-routes.js'
 export const MEDIA_API_BASE_URL = 'https://media.ashterism.com'
 
@@ -45,6 +46,9 @@ export const setupBookLibrary = ({ root, getAccessToken }) => {
   let walkObjectUrls = []
   let fullSizeUrl = null
   let viewerRequest = 0
+  let routeRequest = 0
+  let routeEditor = null
+  let catalogueRows = []
 
   const closePageViewer = () => {
     viewerRequest += 1
@@ -87,6 +91,9 @@ export const setupBookLibrary = ({ root, getAccessToken }) => {
   })
 
   const clearObjectUrls = () => {
+    routeRequest++
+    routeEditor?.dispose()
+    routeEditor = null
     closePageViewer()
     coverObjectUrls.forEach((url) => URL.revokeObjectURL(url))
     overviewObjectUrls.forEach((url) => URL.revokeObjectURL(url))
@@ -125,6 +132,9 @@ export const setupBookLibrary = ({ root, getAccessToken }) => {
   }
 
   const clearPagePreviews = () => {
+    routeRequest++
+    routeEditor?.dispose()
+    routeEditor = null
     closePageViewer()
     overviewObjectUrls.forEach((url) => URL.revokeObjectURL(url))
     walkObjectUrls.forEach((url) => URL.revokeObjectURL(url))
@@ -132,41 +142,81 @@ export const setupBookLibrary = ({ root, getAccessToken }) => {
     walkObjectUrls = []
   }
 
+  const routeListing = async () => {
+    const token = getAccessToken()
+    const [meta, listing] = await Promise.all([
+      fetchPrivate('/v1/assets/' + BOOK_CATALOGUE_ASSET_ID, token).then(r => r.json()),
+      fetchPrivate(bookRouteListingPath, token).then(r => r.json()),
+    ])
+    const policy = privatePolicy(meta)
+    return { policy, latest: latestBookRoutes(listing, policy) }
+  }
+
+  const refreshCatalogueRoutes = async () => {
+    try {
+      const { latest } = await routeListing()
+      await Promise.all(catalogueRows.map(async ({book,walk,state}) => {
+        const key = await bookWalkKey(book,walk)
+        state.textContent = latest.has(key) ? 'Mapped route' : 'Not mapped'
+      }))
+    } catch {
+      catalogueRows.forEach(({state}) => { state.textContent = 'Route status unavailable' })
+    }
+  }
+
   const renderRouteTools = async (book, walk, copy) => {
+    const request = routeRequest
     const tools = element('div', 'book-route-tools')
     const state = element('p', 'book-library__loading', 'Checking saved route…')
-    const open = element('a', 'book-route-link', 'Map or plan in Moorbox')
+    const open = element('a', 'book-route-link', 'Plan in Moorbox')
     const refresh = element('button', 'book-route-action', 'Refresh route')
     const download = element('button', 'book-route-action', 'Download GeoJSON')
+    const editorHost = element('section', 'book-route-editor')
     refresh.type = download.type = 'button'
     download.hidden = true
     tools.append(state, refresh)
-    copy.append(tools)
+    copy.append(tools, editorHost)
+
     try {
       const key = await bookWalkKey(book, walk)
-      // Reuse the normal Ashterix SSO login; the key is an opaque reference, not book content.
+      if (request !== routeRequest) return
       open.href = 'https://moorbox.ashterix.com/auth/login?books=1&bookWalk=' + encodeURIComponent(key)
       open.target = '_blank'; open.rel = 'noopener noreferrer'
       tools.append(open, download)
       let current = null
+      let context = null
       const update = async () => {
         refresh.disabled = true; download.hidden = true
         state.textContent = 'Checking saved route…'
         try {
-          const token = getAccessToken()
-          const [meta, listing] = await Promise.all([
-            fetchPrivate('/v1/assets/' + BOOK_CATALOGUE_ASSET_ID, token).then(r => r.json()),
-            fetchPrivate(bookRouteListingPath, token).then(r => r.json()),
-          ])
-          current = latestBookRoutes(listing, privatePolicy(meta)).get(key) || null
+          context = await routeListing()
+          if (request !== routeRequest) return
+          current = context.latest.get(key) || null
           state.textContent = current ? 'Mapped route · ' + (current.custom.source === 'drawn' ? 'drawn' : 'imported') : 'No route mapped yet.'
           download.hidden = !current
-        } catch (error) { current = null; state.textContent = 'Shared route status unavailable.' }
-        finally { refresh.disabled = false }
+          routeEditor?.dispose()
+          routeEditor = mountBookRouteEditor({
+            host: editorHost, book, walk, key, policy: context.policy, initialAsset: current,
+            getAccessToken,
+            onSaved: asset => {
+              if (request !== routeRequest) return
+              current = asset
+              state.textContent = 'Mapped route · ' + (asset.custom.source === 'drawn' ? 'drawn' : 'imported')
+              download.hidden = false
+              const row = catalogueRows.find(entry => entry.book === book && entry.walk === walk)
+              if (row) row.state.textContent = 'Mapped route'
+            }
+          })
+        } catch (error) {
+          if (request === routeRequest) {
+            current = null
+            state.textContent = error.message || 'Shared route status unavailable.'
+          }
+        } finally { refresh.disabled = false }
       }
-      refresh.onclick = update
+      refresh.onclick = () => { if (request === routeRequest) void update() }
       download.onclick = async () => {
-        if (!current) return
+        if (!current || request !== routeRequest) return
         download.disabled = true
         try {
           const doc = await fetchPrivate('/v1/assets/' + current.id + '/content', getAccessToken()).then(r => r.json())
@@ -178,7 +228,7 @@ export const setupBookLibrary = ({ root, getAccessToken }) => {
         finally { download.disabled = false }
       }
       await update()
-    } catch (error) { state.textContent = error.message; refresh.hidden = true }
+    } catch (error) { if (request === routeRequest) { state.textContent = error.message; refresh.hidden = true } }
   }
 
   const renderWalk = async (book, walk, detail, buttons) => {
@@ -270,6 +320,7 @@ export const setupBookLibrary = ({ root, getAccessToken }) => {
     const detail = element('section', 'book-walk-preview')
     detail.setAttribute('aria-label', 'Selected book section')
 
+    catalogueRows = []
     books.forEach((book, bookIndex) => {
       const bookEntry = element('details', 'book-entry')
       bookEntry.open = bookIndex === 0
@@ -294,7 +345,9 @@ export const setupBookLibrary = ({ root, getAccessToken }) => {
         const button = element('button', '')
         button.type = 'button'
         button.dataset.bookSection = `walk-${walk.number}`
-        button.append(element('strong', '', `${walk.number}. ${walk.title}`), element('span', '', `${walk.distance} · ${walk.start}`))
+        const routeStatus = element('small', 'book-entry__route-status', 'Checking route…')
+        button.append(element('strong', '', `${walk.number}. ${walk.title}`), element('span', '', `${walk.distance} · ${walk.start}`), routeStatus)
+        catalogueRows.push({book,walk,state:routeStatus})
         button.addEventListener('click', () => renderWalk(book, walk, detail, buttons))
         list.append(button)
         buttons.push(button)
@@ -317,6 +370,7 @@ export const setupBookLibrary = ({ root, getAccessToken }) => {
     browser.replaceChildren(bookList, detail)
     browser.hidden = false
     status.hidden = true
+    void refreshCatalogueRoutes()
   }
 
   const load = async () => {
