@@ -5,7 +5,8 @@
     "name": null,
     "activityType": null,
     "visibility": "public",
-    "photos": []
+    "photos": [],
+    "photoManifestAssetId": "a6f96d72-52b9-45f2-942c-60e1cf8deae2"
   },
   "sources": {
     "garmin": {
