@@ -629,6 +629,7 @@ const openBookLibrary = async () => {
 }
 
 const closeBookLibrary = () => {
+  if (!bookLibrary.canLeave?.()) return
   elements.bookLibrary.hidden = true
   setBackgroundInert(false)
   document.body.classList.remove('book-library-is-open')
