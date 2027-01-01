@@ -1,4 +1,3 @@
-import { Map as MapLibreMap, Marker, NavigationControl, LngLatBounds } from 'maplibre-gl'
 import { gridArea } from './british-grid.js'
 import { gpxRouteParts, geojsonRouteParts, routeDistanceKm, routeFeature, validateRouteParts } from './book-route-geometry.js'
 import { readSavedBookRoute, saveBookRoute } from './book-route-storage.js'
@@ -17,7 +16,8 @@ const node = (tag, cls='', text='') => {
 }
 const button=(text)=>{const b=node('button','book-route-action',text);b.type='button';return b}
 
-export function mountBookRouteEditor({host,book,walk,key,policy,initialAsset,getAccessToken,onSaved}) {
+export function mountBookRouteEditor({host,book,walk,key,policy,initialAsset,getAccessToken,onSaved,maplibre}) {
+  const { Map: MapLibreMap, Marker, NavigationControl, LngLatBounds } = maplibre
   const grid=gridArea(walk.gridReference)
   const heading=node('h4','', 'Map this walk')
   const reference=node('p','book-route__reference',
