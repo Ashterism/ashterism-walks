@@ -43,6 +43,12 @@ export async function saveBookRoute({book,walk,key,parts,source,policy,existing,
   const payload=JSON.stringify(document)
   const digest=await routeSha256(document,subtle)
   if (existing?.custom?.sha256===digest) return existing
+  if (existing?.id) {
+    // Moorbox serialises JSON with Python (e.g. -4.0); JS may serialise the
+    // same numerical geometry as -4. Avoid duplicate versions on a no-op save.
+    const previous=await readSavedBookRoute(existing,key,token,fetcher)
+    if (JSON.stringify(previous)===JSON.stringify(document.parts)) return existing
+  }
   const form=new FormData()
   form.append('metadata',JSON.stringify({
     title:`Book walk ${walk.number} route`,
