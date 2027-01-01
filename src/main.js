@@ -112,6 +112,7 @@ const elements = {
 const bookLibrary = setupBookLibrary({
   root: elements.bookLibrary,
   getAccessToken: () => account?.getAccessToken(),
+  maplibre: { Map, Marker, NavigationControl, LngLatBounds },
 })
 
 const walkPhotos = setupWalkPhotos({
