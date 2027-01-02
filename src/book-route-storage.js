@@ -1,9 +1,10 @@
 import { BOOK_ROUTE_LINK, bookGeoJson, latestBookRoutes, privatePolicy } from './book-routes.js'
 import { routeDocument, routeSha256 } from './book-route-geometry.js'
 import { MEDIA_API_BASE_URL } from './media-publication.js'
+import { mediaRequestUrl } from './walk-photos.js'
 
 const CATALOGUE_ID = BOOK_ROUTE_LINK.objectId
-const URL_BASE = MEDIA_API_BASE_URL
+const mediaApiUrl = path => mediaRequestUrl(path, globalThis.window?.location ?? { hostname: '' })
 
 async function mediaResponse(response, action) {
   if (response.status === 401) throw new Error('Your sign-in expired. Sign out and back in before ' + action + '.')
@@ -14,7 +15,7 @@ async function mediaResponse(response, action) {
 
 export async function readBookRouteContext(token, fetcher = globalThis.fetch) {
   if (!token) throw new Error('Sign in to access the private book routes.')
-  const get = path => fetcher(URL_BASE + path, {
+  const get = path => fetcher(mediaApiUrl(path), {
     headers: {Authorization: 'Bearer ' + token}, cache:'no-store'
   }).then(r=>mediaResponse(r,'reading book routes')).then(r=>r.json())
   const [catalogue, listing] = await Promise.all([
@@ -27,7 +28,7 @@ export async function readBookRouteContext(token, fetcher = globalThis.fetch) {
 
 export async function readSavedBookRoute(asset, key, token, fetcher = globalThis.fetch) {
   if (!asset?.id) return null
-  const response = await fetcher(URL_BASE + '/v1/assets/' + encodeURIComponent(asset.id) + '/content',{
+  const response = await fetcher(mediaApiUrl('/v1/assets/' + encodeURIComponent(asset.id) + '/content'),{
     headers:{Authorization:'Bearer '+token},cache:'no-store'
   })
   await mediaResponse(response,'loading this route')
@@ -59,7 +60,7 @@ export async function saveBookRoute({book,walk,key,parts,source,policy,existing,
     custom:{schemaVersion:1,bookWalkKey:key,source,sha256:digest}
   }))
   form.append('file',new Blob([payload],{type:'application/json'}),'book-route.json')
-  const response=await fetcher(URL_BASE+'/v1/collections/'+encodeURIComponent(policy.collectionId)+'/assets',{
+  const response=await fetcher(mediaApiUrl('/v1/collections/'+encodeURIComponent(policy.collectionId)+'/assets'),{
     method:'POST',headers:{Authorization:'Bearer '+token},body:form
   })
   await mediaResponse(response,'saving the private route')
