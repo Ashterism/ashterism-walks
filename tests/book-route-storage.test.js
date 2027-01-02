@@ -58,3 +58,28 @@ test('private route upload rejects missing sign-in and invalid geometry',async()
   await assert.rejects(saveBookRoute({...args,token:null}),/Sign in/)
   await assert.rejects(saveBookRoute({...args,token:'token',parts:[[[-4,50]]]}),/two points/)
 })
+
+
+test('development Walk Books requests use the existing same-origin Media proxy', async t => {
+  const previous = globalThis.window
+  globalThis.window = { location: { hostname: 'dev.walks.ashterism.com' } }
+  t.after(() => { if (previous === undefined) delete globalThis.window; else globalThis.window = previous })
+  const urls = []
+  const policy = {
+    id: BOOK_CATALOGUE_ASSET_ID,
+    collectionId: '11111111-1111-4111-8111-111111111111',
+    visibility: 'authenticated', requiredRoles: ['walks.private_photos']
+  }
+  const fetcher = async (url, options) => {
+    urls.push(url)
+    assert.equal(options.headers.Authorization, 'Bearer dev-token')
+    if (url.endsWith('/v1/assets/' + BOOK_CATALOGUE_ASSET_ID)) return { ok:true, json:async()=>policy }
+    return { ok:true, json:async()=>({assets:[]}) }
+  }
+  const result = await readBookRouteContext('dev-token', fetcher)
+  assert.equal(result.latest.size, 0)
+  assert.deepEqual(urls, [
+    '/media-proxy/v1/assets/' + BOOK_CATALOGUE_ASSET_ID,
+    '/media-proxy/v1/assets?siteId=ashterism-walks&objectType=book-walk-route&objectId=' + BOOK_CATALOGUE_ASSET_ID
+  ])
+})
