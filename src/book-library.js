@@ -1,5 +1,6 @@
 import { BOOK_CATALOGUE_ASSET_ID, bookRouteListingPath, bookWalkKey, privatePolicy, latestBookRoutes, bookGeoJson } from './book-routes.js'
 import { mountBookRouteEditor } from './book-route-editor.js'
+import { mediaRequestUrl } from './walk-photos.js'
 export { BOOK_CATALOGUE_ASSET_ID } from './book-routes.js'
 export const MEDIA_API_BASE_URL = 'https://media.ashterism.com'
 
@@ -7,7 +8,9 @@ const cataloguePath = `/v1/assets/${BOOK_CATALOGUE_ASSET_ID}/content`
 
 export const mediaUrl = (path, baseUrl = MEDIA_API_BASE_URL) => {
   if (!path?.startsWith('/')) throw new Error('Private media paths must be absolute API paths')
-  return new URL(path, `${baseUrl}/`).toString()
+  return baseUrl === MEDIA_API_BASE_URL
+    ? mediaRequestUrl(path, globalThis.window?.location ?? { hostname: '' })
+    : new URL(path, `${baseUrl}/`).toString()
 }
 
 const fetchPrivate = async (path, token) => {
