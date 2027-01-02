@@ -1,6 +1,5 @@
 import { BOOK_ROUTE_LINK, bookGeoJson, latestBookRoutes, privatePolicy } from './book-routes.js'
 import { routeDocument, routeSha256 } from './book-route-geometry.js'
-import { MEDIA_API_BASE_URL } from './media-publication.js'
 import { mediaRequestUrl } from './walk-photos.js'
 
 const CATALOGUE_ID = BOOK_ROUTE_LINK.objectId
