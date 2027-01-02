@@ -383,3 +383,25 @@ button { font: inherit; }
 .book-route-tools p { flex-basis:100%; margin:0; }
 .book-route-link, .book-route-action { border:1px solid currentColor; border-radius:6px; padding:8px 10px; font:inherit; font-size:.8rem; color:inherit; background:transparent; text-decoration:none; cursor:pointer; }
 .book-route-action:disabled { opacity:.5; cursor:default; }
+
+
+/* Private Walk Books route mapping. Map data is requested only after sign-in. */
+.book-entry__route-status { display:block; margin-top:3px; font-size:.7rem; opacity:.78; }
+.book-route-editor { margin-top:18px; min-width:0; }
+.book-route-editor h4 { margin:0 0 8px; font-size:1.05rem; }
+.book-route__reference, .book-route__distance, .book-route__help, .book-route__message { font-size:.78rem; line-height:1.5; }
+.book-route__reference { margin:0 0 8px; }
+.book-route__map { width:100%; height:350px; min-height:260px; border-radius:8px; overflow:hidden; border:1px solid rgb(32 49 41 / 18%); }
+.book-route__distance { font-weight:650; margin:10px 0; }
+.book-route__controls { display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+.book-route__controls .book-route-action { white-space:normal; }
+.book-route__import { border:1px solid currentColor; border-radius:6px; padding:8px 10px; font-size:.8rem; cursor:pointer; }
+.book-route__import input { display:block; max-width:170px; margin-top:5px; font-size:.72rem; }
+.book-route__help { margin:9px 0 0; opacity:.82; }
+.book-route__message { min-height:1.3em; margin:6px 0; }
+.book-route__point { display:block; width:17px; height:17px; padding:0; border-radius:50%; border:3px solid #fff; background:#1e6681; box-shadow:0 1px 5px #1226; cursor:move; }
+.book-route__point.is-selected { background:#d38222; outline:2px solid #2a4d3a; outline-offset:1px; }
+@media (max-width:720px) {
+  .book-route__map { height:290px; }
+  .book-route__controls .book-route-action, .book-route__import { flex:1 1 auto; }
+}
